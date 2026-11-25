@@ -310,4 +310,168 @@ $_SESSION['flash_transaksi'] = [
 header('Location: ' . site_url($uri));
 exit;
 }
+public function unggahBukti(): void
+{
+    $userPlg = $this->wajibLoginPenyewa();
+    $this->wajibMetode('POST');
+
+    $kodeBayar = trim(
+        (string) ($_POST['kode_bayar'] ?? '')
+    );
+
+    if ($kodeBayar === '') {
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'Kode pembayaran wajib diisi.'
+        );
+    }
+
+    if (
+        !isset($_FILES['ft_byr']) ||
+        !is_array($_FILES['ft_byr'])
+    ) {
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'Pilih gambar bukti transfer terlebih dahulu.'
+        );
+    }
+
+    $file = $_FILES['ft_byr'];
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'Unggahan gagal. Silakan pilih gambar kembali.'
+        );
+    }
+
+    if (
+        !isset($file['tmp_name'], $file['size']) ||
+        !is_uploaded_file($file['tmp_name']) ||
+        $file['size'] <= 0 ||
+        $file['size'] > 5 * 1024 * 1024
+    ) {
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'Ukuran gambar maksimal 5 MB.'
+        );
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($file['tmp_name']);
+
+    $tipeDiizinkan = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp'
+    ];
+
+    if (!isset($tipeDiizinkan[$mime])) {
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'Format bukti harus JPG, PNG, atau WEBP.'
+        );
+    }
+
+    $folder = FCPATH . 'uploads/bayar/';
+
+    if (
+        !is_dir($folder) &&
+        !mkdir($folder, 0755, true) &&
+        !is_dir($folder)
+    ) {
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'Folder penyimpanan bukti belum dapat dibuat.'
+        );
+    }
+
+    $namaFile = bin2hex(random_bytes(16))
+        . '.' . $tipeDiizinkan[$mime];
+
+    $tujuan = $folder . $namaFile;
+
+    if (!move_uploaded_file($file['tmp_name'], $tujuan)) {
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'File bukti gagal disimpan.'
+        );
+    }
+
+    try {
+        $berhasil = $this->transaksiModel
+            ->simpanBuktiPembayaran(
+                $kodeBayar,
+                $userPlg,
+                $namaFile
+            );
+
+        if (!$berhasil) {
+            if (is_file($tujuan)) {
+                unlink($tujuan);
+            }
+
+            $this->redirectDenganPesan(
+                'transaksi/pembayaran',
+                'error',
+                'Pembayaran tidak ditemukan, bukan milik akun ini, atau sudah tidak menunggu verifikasi.'
+            );
+        }
+
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'success',
+            'Bukti pembayaran berhasil diunggah dan menunggu verifikasi admin.'
+        );
+    } catch (Throwable $e) {
+        error_log(
+            'Unggah bukti pembayaran gagal: ' . $e->getMessage()
+        );
+
+        if (is_file($tujuan)) {
+            unlink($tujuan);
+        }
+
+        $this->redirectDenganPesan(
+            'transaksi/pembayaran',
+            'error',
+            'Bukti pembayaran belum berhasil disimpan.'
+        );
+    }
+}
+public function pembayaran(): void
+{
+    $userPlg = $this->wajibLoginPenyewa();
+    $this->wajibMetode('GET');
+
+    try {
+        $pembayaran = $this->transaksiModel
+            ->getPembayaranPenyewa($userPlg);
+
+        $flash = $_SESSION['flash_transaksi'] ?? null;
+        unset($_SESSION['flash_transaksi']);
+
+        $this->view('transaksi/pembayaran', [
+            'pembayaran' => $pembayaran,
+            'flash' => $flash,
+            'jumlahKeranjang' =>
+                $this->transaksiModel
+                    ->getJumlahMobilKeranjang($userPlg)
+        ]);
+    } catch (Throwable $e) {
+        error_log(
+            'Halaman pembayaran gagal: ' . $e->getMessage()
+        );
+
+        http_response_code(500);
+        exit('Halaman pembayaran belum dapat ditampilkan.');
+    }
+}
 }

@@ -1,4 +1,5 @@
 <?php
+
 class Router
 {
     private array $routes;
@@ -7,20 +8,29 @@ class Router
     public function __construct(array $routes)
     {
         $this->routes = $routes;
-        $this->defaultController = $routes['default_controller'] ?? 'home';
+        $this->defaultController =
+            $routes['default_controller'] ?? 'Home';
     }
 
     public function dispatch(string $uri): void
     {
         $uri = trim($uri, '/');
-        $uri = $uri === '' ? $this->defaultController : $uri;
-        $uri = $this->applyRoutes($uri);
 
-        $segments = array_values(array_filter(explode('/', $uri), 'strlen'));
+        if ($uri === '') {
+            $uri = $this->defaultController;
+        }
+
+        $uri = $this->applyRoutes($uri);
+        $segments = array_values(
+            array_filter(explode('/', $uri), 'strlen')
+        );
 
         $controllerSegment = $segments[0] ?? $this->defaultController;
         $method = $segments[1] ?? 'index';
-        $params = array_map('rawurldecode', array_slice($segments, 2));
+        $params = array_map(
+            'rawurldecode',
+            array_slice($segments, 2)
+        );
 
         if (
             !$this->isSafeSegment($controllerSegment) ||
@@ -29,8 +39,8 @@ class Router
             $this->show404('Route tidak valid.');
         }
 
-        $controller = $controllerSegment;
-        $controllerFile = APPPATH . 'controllers/' . $controller . '.php';
+        $controllerFile =
+            APPPATH . 'controllers/' . $controllerSegment . '.php';
 
         if (!is_file($controllerFile)) {
             $this->show404('Controller tidak ditemukan.');
@@ -38,11 +48,11 @@ class Router
 
         require_once $controllerFile;
 
-        if (!class_exists($controller)) {
+        if (!class_exists($controllerSegment)) {
             $this->show404('Class controller tidak ditemukan.');
         }
 
-        $instance = new $controller();
+        $instance = new $controllerSegment();
 
         if (
             str_starts_with($method, '_') ||
@@ -51,7 +61,10 @@ class Router
             $this->show404('Method tidak ditemukan.');
         }
 
-        call_user_func_array([$instance, $method], $params);
+        call_user_func_array(
+            [$instance, $method],
+            $params
+        );
     }
 
     private function applyRoutes(string $uri): string
@@ -59,43 +72,43 @@ class Router
         foreach ($this->routes as $pattern => $target) {
             if ($pattern === 'default_controller') {
                 continue;
-}
+            }
 
-$regex = str_replace(
-    ['(:any)', '(:num)'],
-    ['([^/]+)', '([0-9]+)'],
-    $pattern
-);
+            $regex = str_replace(
+                ['(:any)', '(:num)'],
+                ['([^/]+)', '([0-9]+)'],
+                $pattern
+            );
 
-if (preg_match('#^' . $regex . '$#', $uri, $matches)) {
-    array_shift($matches);
+            if (preg_match('#^' . $regex . '$#', $uri, $matches)) {
+                array_shift($matches);
 
-    foreach ($matches as $index => $value) {
-        $target = str_replace(
-            '$' . ($index + 1),
-            $value,
-            $target
-        );
+                foreach ($matches as $index => $value) {
+                    $target = str_replace(
+                        '$' . ($index + 1),
+                        $value,
+                        $target
+                    );
+                }
+
+                return $target;
+            }
+        }
+
+        return $uri;
     }
 
-    return $target;
-}
-}
+    private function isSafeSegment(string $segment): bool
+    {
+        return preg_match(
+            '/^[A-Za-z][A-Za-z0-9_]*$/',
+            $segment
+        ) === 1;
+    }
 
-return $uri;
-}
-
-private function isSafeSegment(string $segment): bool
-{
-    return preg_match(
-        '/^[A-Za-z][A-Za-z0-9_]*$/',
-        $segment
-    ) === 1;
-}
-
-private function show404(string $message): never
-{
-    http_response_code(404);
-    exit($message);
-}
+    private function show404(string $message): never
+    {
+        http_response_code(404);
+        exit($message);
+    }
 }

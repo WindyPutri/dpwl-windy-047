@@ -42,6 +42,9 @@ $route['transaksi/hapus'] = 'Transaksi_controller/hapus';
 $route['transaksi/hapus/(:any)'] = 'Transaksi_controller/hapus/$1';
 $route['transaksi/checkout'] = 'Transaksi_controller/checkout';
 
-// Route P9
+
+// Route P9 - Verifikasi pembayaran oleh admin
 $route['admin/verifikasi-bayar'] = 'Verifikasi_bayar_controller/index';
-$route['admin/verifikasi-bayar/proses'] ='Verifikasi_bayar_controller/proses';
+$route['admin/verifikasi-bayar/proses'] = 'Verifikasi_bayar_controller/proses';
+$route['transaksi/pembayaran'] = 'Transaksi_controller/pembayaran';
+$route['transaksi/unggah-bukti'] = 'Transaksi_controller/unggahBukti';

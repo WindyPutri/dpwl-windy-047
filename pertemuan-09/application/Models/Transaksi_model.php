@@ -971,4 +971,86 @@ return $hasil === null
 ? null
 : (string) $hasil['kode_sewa'];
 }
+public function getPembayaranPenyewa(string $userPlg): array
+{
+    $stmt = $this->db->prepare(
+        "SELECT
+            b.kode_bayar,
+            b.tgl_wkt_byr,
+            b.ft_byr,
+            b.mtode_byr,
+            b.jns_byr,
+            b.nominal,
+            b.sttus_byr,
+            b.kode_sewa
+        FROM t_bayar b
+        INNER JOIN t_sewa s
+            ON s.kode_sewa = b.kode_sewa
+        WHERE s.user_plg = ?
+        ORDER BY b.tgl_wkt_byr DESC"
+    );
+
+    if (!$stmt) {
+        throw new RuntimeException(
+            'Data pembayaran gagal disiapkan.'
+        );
+    }
+
+    $stmt->bind_param('s', $userPlg);
+
+    if (!$stmt->execute()) {
+        $stmt->close();
+
+        throw new RuntimeException(
+            'Data pembayaran gagal diambil.'
+        );
+    }
+
+    $hasil = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+
+    return $hasil;
+}
+
+public function simpanBuktiPembayaran(
+    string $kodeBayar,
+    string $userPlg,
+    string $namaFile
+): bool {
+    $stmt = $this->db->prepare(
+        "UPDATE t_bayar b
+        INNER JOIN t_sewa s
+            ON s.kode_sewa = b.kode_sewa
+        SET b.ft_byr = ?
+        WHERE b.kode_bayar = ?
+          AND s.user_plg = ?
+          AND b.sttus_byr = 'pending'"
+    );
+
+    if (!$stmt) {
+        throw new RuntimeException(
+            'Penyimpanan bukti pembayaran gagal disiapkan.'
+        );
+    }
+
+    $stmt->bind_param(
+        'sss',
+        $namaFile,
+        $kodeBayar,
+        $userPlg
+    );
+
+    if (!$stmt->execute()) {
+        $stmt->close();
+
+        throw new RuntimeException(
+            'Bukti pembayaran gagal disimpan.'
+        );
+    }
+
+    $berhasil = $stmt->affected_rows === 1;
+    $stmt->close();
+
+    return $berhasil;
+}
 }
