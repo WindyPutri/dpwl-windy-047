@@ -170,3 +170,49 @@ Setelah dokumentasi diperbarui dan perubahan disimpan, jalankan perintah berikut
 git add .
 git commit -m "Menambahkan controller pelunasan dan dokumen transaksi P10"
 git push
+
+E.4. Memperbarui "pertemuan-10/README.md" dan Git
+
+1. Tujuan
+
+Tahap ini bertujuan mendokumentasikan penambahan route dan integrasi menu Pelunasan pada aplikasi Sistem Informasi Penyewaan Kendaraan. Route digunakan untuk menghubungkan URL dengan method Controller yang sesuai, sedangkan menu memudahkan admin mengakses fitur pelunasan.
+
+2. Perubahan Route dan Menu
+
+Perubahan yang dilakukan pada tahap ini meliputi:
+
+1. Route daftar pelunasan
+   Menambahkan route untuk mengakses halaman daftar transaksi yang akan dilunasi.
+
+2. Route detail pelunasan
+   Menambahkan route untuk menampilkan detail transaksi yang dipilih.
+
+3. Route proses pelunasan
+   Menambahkan route untuk menjalankan proses pelunasan transaksi.
+
+4. Route dokumen transaksi
+   Menambahkan route untuk mengakses dokumen transaksi berdasarkan kode sewa.
+
+5. Integrasi menu Pelunasan
+   Menambahkan menu Pelunasan pada sidebar admin agar fitur dapat diakses melalui navigasi aplikasi.
+
+6. Pemeriksaan route dan navigasi
+   Memeriksa kesesuaian route dengan method Controller serta memastikan menu mengarah ke halaman yang tepat.
+
+3. Hasil Pemeriksaan
+
+Pemeriksaan dilakukan untuk memastikan route pelunasan dan dokumen transaksi telah ditambahkan sesuai kebutuhan serta menu Pelunasan terintegrasi pada sidebar admin.
+
+Route P9 yang sudah tersedia tetap dipertahankan agar fitur pembayaran DP dan proses sebelumnya tidak terganggu.
+
+4. Kesimpulan
+
+Penambahan route dan integrasi menu merupakan tahap penghubung antara navigasi admin dengan fitur pelunasan. Setelah route dan navigasi diperiksa, pengembangan dilanjutkan ke Bagian F: Membuat View Daftar dan Detail Pelunasan.
+
+5. Perintah Git
+
+Setelah perubahan selesai diperiksa dan dokumentasi diperbarui, jalankan perintah berikut pada Terminal di direktori repositori Git:
+
+git add .
+git commit -m "Menambahkan route dan menu pelunasan P10"
+git push
