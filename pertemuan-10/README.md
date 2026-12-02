@@ -72,3 +72,45 @@ Pemeriksaan juga dilakukan untuk memastikan nilai ENUM sebelumnya tetap tersedia
 5. Kesimpulan
 
 Tahap B.3 dilakukan untuk memastikan penambahan nilai ENUM "lunas" sudah sesuai dengan kebutuhan pengembangan aplikasi. Setelah struktur basis data terverifikasi, pengembangan dapat dilanjutkan ke bagian C, yaitu implementasi Model Pelunasan.
+
+C.5 Implementasi Model Pelunasan
+
+1. Tujuan
+
+Tahap ini bertujuan mengimplementasikan Model Pelunasan pada aplikasi Sistem Informasi Penyewaan Kendaraan. Model digunakan untuk memproses pelunasan transaksi yang sebelumnya telah membayar uang muka (DP) dan telah diverifikasi.
+
+2. Implementasi Model
+
+Model Pelunasan dibuat untuk mengelola proses penyimpanan pelunasan ke basis data. Proses ini harus memastikan bahwa transaksi yang dilunasi memenuhi ketentuan yang telah ditetapkan.
+
+Hal-hal yang diperhatikan dalam implementasi meliputi:
+
+1. Memastikan metode pembayaran yang diperbolehkan hanya "tunai" dan "transfer".
+2. Menolak metode pembayaran selain "tunai" dan "transfer".
+3. Mencegah transaksi yang sudah memiliki record pelunasan agar tidak dilunasi kembali.
+4. Mengubah status transaksi pada tabel "t_sewa" menjadi "lunas" setelah pelunasan berhasil dicatat.
+5. Memastikan status kendaraan pada tabel "t_mobil" tidak berubah akibat proses pelunasan.
+6. Memastikan kegagalan proses menyebabkan perubahan basis data dibatalkan melalui mekanisme transaksi basis data (rollback).
+
+3. Pengujian Model Pelunasan
+
+Pengujian dilakukan untuk memastikan proses pelunasan berjalan sesuai ketentuan.
+
+No.| Aspek Pengujian| Hasil yang Diharapkan
+1| Metode pembayaran "tunai"| Diterima
+2| Metode pembayaran "transfer"| Diterima
+3| Metode pembayaran selain kedua metode tersebut| Ditolak
+4| Transaksi yang sudah memiliki record pelunasan| Tidak dapat dilunasi kembali
+5| Pelunasan berhasil dicatat| Status transaksi berubah menjadi "lunas"
+6| Status kendaraan| Tidak berubah
+7| Proses pelunasan mengalami kegagalan| Perubahan basis data dibatalkan
+
+4. Hasil Pekerjaan
+
+Model Pelunasan disiapkan untuk menangani proses pencatatan pelunasan transaksi dengan memperhatikan validasi metode pembayaran, pencegahan pelunasan berulang, perubahan status transaksi, dan konsistensi basis data.
+
+Catatan: Hasil pengujian aktual dicatat setelah setiap skenario dijalankan pada aplikasi.
+
+5. Kesimpulan
+
+Implementasi Model Pelunasan merupakan dasar untuk proses pelunasan transaksi pada P10. Setelah model selesai dan seluruh pengujian berhasil dilakukan, pengembangan dilanjutkan ke bagian D, yaitu implementasi Controller Pelunasan.

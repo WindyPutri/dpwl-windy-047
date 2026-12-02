@@ -953,4 +953,194 @@ class Pembayaran_model
       throw $e;
     }
   }
+  /**
+* P10: Mengambil daftar transaksi yang dapat diproses pelunasannya.
+*
+* Total transaksi menggunakan snapshot tarif pada t_pilih.
+* Pembayaran yang mengurangi kewajiban hanya yang berstatus valid.
+*/
+public function getDaftarPelunasan(): array
+{
+$stmt = $this->db->prepare(
+"SELECT
+s.kode_sewa,
+s.tgl_mulai,
+s.tgl_selesai,
+s.status_sewa,
+p.user_plg,
+p.nm_lngkp,
+p.no_hp,
+COALESCE((
+SELECT SUM(tp.hrg_sewa * tp.n_hari)
+FROM t_pilih tp
+WHERE tp.kode_sewa = s.kode_sewa
+), 0) AS total_transaksi,
+COALESCE((
+SELECT SUM(b.nominal)
+FROM t_bayar b
+WHERE b.kode_sewa = s.kode_sewa
+AND b.sttus_byr = 'valid'
+), 0) AS total_terbayar
+FROM t_sewa s
+INNER JOIN t_penyewa p
+ON p.user_plg = s.user_plg
+WHERE s.status_sewa IN ('disetujui', 'lunas')
+AND EXISTS (
+SELECT 1
+FROM t_pilih tp
+WHERE tp.kode_sewa = s.kode_sewa
+)
+ORDER BY s.tgl_mulai DESC, s.kode_sewa DESC"
+);
+if (!$stmt) {
+throw new RuntimeException(
+'Query daftar pelunasan gagal disiapkan.'
+);
+}
+if (!$stmt->execute()) {
+$stmt->close();
+throw new RuntimeException(
+'Daftar pelunasan gagal diambil.'
+);
+}
+$daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+foreach ($daftar as &$item) {
+$item['total_transaksi'] = (int) $item['total_transaksi'];
+$item['total_terbayar'] = (int) $item['total_terbayar'];
+$item['sisa_kewajiban'] = max(
+  0,
+$item['total_transaksi'] - $item['total_terbayar']
+);
+}
+unset($item);
+return array_values(array_filter(
+$daftar,
+static fn(array $item): bool =>
+$item['sisa_kewajiban'] > 0 ||
+$item['status_sewa'] === 'lunas'
+));
+}
+/**
+* P10: Mengambil detail transaksi, penyewa, dan riwayat pembayaran
+* untuk halaman pelunasan.
+*/
+public function getDetailPelunasan(string $kodeSewa): ?array
+{
+$kodeSewa = trim($kodeSewa);
+if ($kodeSewa === '') {
+throw new InvalidArgumentException(
+'Kode transaksi sewa wajib diisi.'
+);
+}
+$stmt = $this->db->prepare(
+"SELECT
+s.kode_sewa,
+s.tgl_mulai,
+s.tgl_selesai,
+s.wkt_ambil,
+s.status_sewa,
+p.user_plg,
+p.nm_lngkp,
+p.no_hp,
+p.nik,
+p.almt_lngkp,
+COALESCE((
+SELECT SUM(tp.hrg_sewa * tp.n_hari)
+FROM t_pilih tp
+WHERE tp.kode_sewa = s.kode_sewa
+), 0) AS total_transaksi,
+COALESCE((
+SELECT SUM(b.nominal)
+FROM t_bayar b
+WHERE b.kode_sewa = s.kode_sewa
+AND b.sttus_byr = 'valid'
+), 0) AS total_terbayar
+FROM t_sewa s
+INNER JOIN t_penyewa p
+ON p.user_plg = s.user_plg
+WHERE s.kode_sewa = ?
+LIMIT 1"
+);
+if (!$stmt) {
+throw new RuntimeException(
+'Query detail pelunasan gagal disiapkan.'
+);
+}
+$stmt->bind_param('s', $kodeSewa);
+if (!$stmt->execute()) {
+$stmt->close();
+throw new RuntimeException(
+'Detail transaksi pelunasan gagal diambil.'
+);
+}
+$detail = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if ($detail === null) {
+return null;
+}
+$detail['total_transaksi'] = (int) $detail['total_transaksi'];
+$detail['total_terbayar'] = (int) $detail['total_terbayar'];
+$detail['sisa_kewajiban'] = max(
+0,
+$detail['total_transaksi'] - $detail['total_terbayar']
+);
+$stmt = $this->db->prepare(
+"SELECT
+kode_bayar,
+tgl_wkt_byr,
+mtode_byr,
+jns_byr,
+nominal,
+sttus_byr,
+ft_byr,
+tgl_wkt_ver
+FROM t_bayar
+WHERE kode_sewa = ?
+ORDER BY tgl_wkt_byr ASC, kode_bayar ASC"
+);
+if (!$stmt) {
+throw new RuntimeException(
+'Query riwayat pembayaran gagal disiapkan.'
+);
+}
+$stmt->bind_param('s', $kodeSewa);
+if (!$stmt->execute()) {
+$stmt->close();
+throw new RuntimeException(
+'Riwayat pembayaran gagal diambil.'
+);
+}
+$detail['riwayat_pembayaran'] =
+$stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+$stmt = $this->db->prepare(
+"SELECT
+m.no_plat,
+m.nm_mobil,
+tp.hrg_sewa,
+tp.n_hari,
+(tp.hrg_sewa * tp.n_hari) AS subtotal
+FROM t_pilih tp
+INNER JOIN t_mobil m
+ON m.no_plat = tp.no_plat
+WHERE tp.kode_sewa = ?
+ORDER BY m.nm_mobil ASC, m.no_plat ASC"
+);
+if (!$stmt) {
+throw new RuntimeException(
+'Query detail kendaraan pelunasan gagal disiapkan.'
+);
+}
+$stmt->bind_param('s', $kodeSewa);
+if (!$stmt->execute()) {
+$stmt->close();
+throw new RuntimeException(
+'Detail kendaraan pelunasan gagal diambil.'
+);
+}
+$detail['daftar_kendaraan'] =
+$stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+return $detail;
 }
