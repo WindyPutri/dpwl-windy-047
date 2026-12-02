@@ -37,3 +37,38 @@ git push
 Pada tahap ini, dokumentasi P10 disiapkan untuk mencatat seluruh proses pengembangan aplikasi. Perubahan pekerjaan disimpan melalui Git dan dikirimkan ke repositori GitHub agar riwayat pengembangan dapat diperiksa kembali.
 
 Catatan: Hasil pengujian, kendala, dan perbaikan dicatat berdasarkan kondisi aktual aplikasi yang dikerjakan.
+
+B.3. Memverifikasi Perubahan Struktur Basis Data
+
+1. Tujuan
+
+Tahap ini bertujuan untuk memverifikasi perubahan struktur basis data pada tabel "t_sewa", yaitu penambahan nilai "lunas" pada ENUM kolom "status_sewa". Perubahan ini diperlukan untuk mendukung proses pelunasan transaksi pada aplikasi penyewaan kendaraan di P10.
+
+2. Langkah-Langkah Pemeriksaan
+
+Pemeriksaan struktur basis data dilakukan melalui phpMyAdmin dengan langkah berikut:
+
+1. Membuka database aplikasi penyewaan kendaraan di phpMyAdmin.
+2. Membuka tabel "t_sewa".
+3. Memilih tab Structure (Struktur).
+4. Memeriksa kolom "status_sewa".
+5. Memastikan nilai ENUM "lunas" sudah tersedia.
+6. Memastikan nilai ENUM sebelumnya tetap tersedia.
+7. Memastikan perubahan hanya dilakukan pada struktur kolom yang direncanakan.
+
+3. Hasil Pemeriksaan
+
+Nilai ENUM "lunas" telah ditambahkan pada kolom "status_sewa" di tabel "t_sewa". Perubahan ini menjadi dasar untuk menandai transaksi yang sudah menyelesaikan pembayaran.
+
+Pemeriksaan juga dilakukan untuk memastikan nilai ENUM sebelumnya tetap tersedia dan struktur kolom lain tidak ikut berubah.
+
+4. Perubahan Struktur Basis Data
+
+- Nama tabel: "t_sewa"
+- Nama kolom: "status_sewa"
+- Jenis perubahan: Penambahan nilai ENUM "lunas"
+- Tujuan perubahan: Mendukung status transaksi yang sudah lunas pada P10.
+
+5. Kesimpulan
+
+Tahap B.3 dilakukan untuk memastikan penambahan nilai ENUM "lunas" sudah sesuai dengan kebutuhan pengembangan aplikasi. Setelah struktur basis data terverifikasi, pengembangan dapat dilanjutkan ke bagian C, yaitu implementasi Model Pelunasan.
