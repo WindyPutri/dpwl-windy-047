@@ -114,3 +114,59 @@ Catatan: Hasil pengujian aktual dicatat setelah setiap skenario dijalankan pada 
 5. Kesimpulan
 
 Implementasi Model Pelunasan merupakan dasar untuk proses pelunasan transaksi pada P10. Setelah model selesai dan seluruh pengujian berhasil dilakukan, pengembangan dilanjutkan ke bagian D, yaitu implementasi Controller Pelunasan.
+
+D.7. Memperbarui "pertemuan-10/README.md" dan Git
+
+1. Tujuan
+
+Tahap ini bertujuan mendokumentasikan implementasi Controller Pelunasan pada aplikasi Sistem Informasi Penyewaan Kendaraan. Dokumentasi mencatat method yang ditambahkan, pemeliharaan fungsi pembayaran P9, serta hasil pemeriksaan awal dan kendala yang ditemukan.
+
+2. Perubahan Controller
+
+Pada tahap ini, perubahan Controller Pelunasan yang didokumentasikan meliputi:
+
+1. Method "pelunasanIndex()"
+   Digunakan untuk menampilkan halaman daftar transaksi yang dapat diproses pelunasannya.
+
+2. Method "pelunasanDetail()"
+   Digunakan untuk menampilkan detail transaksi yang akan dilunasi.
+
+3. Method "prosesPelunasan()"
+   Digunakan untuk memproses permintaan pelunasan menggunakan metode HTTP POST dan meneruskan data yang telah diperiksa ke Model Pelunasan.
+
+4. Method "dokumenTransaksi()"
+   Digunakan untuk menangani akses dokumen transaksi.
+
+5. Pemeliharaan fungsi pembayaran P9
+   Fungsi pembayaran DP dari P9 tetap dipertahankan agar proses pembayaran sebelumnya tidak terganggu.
+
+3. Pemeriksaan Awal Controller
+
+Pemeriksaan awal dilakukan terhadap beberapa aspek berikut:
+
+- Data pelunasan dikirim menggunakan metode POST.
+- Kode transaksi diperiksa sebelum diteruskan ke Model.
+- Metode pembayaran hanya menerima "tunai" atau "transfer".
+- Unggahan bukti transfer hanya diproses apabila metode pembayaran yang dipilih adalah transfer.
+- Controller memanggil method pada "application/models/Pembayaran_model.php" dan mengarahkan pengguna ke View yang telah ditentukan.
+- Penanganan kesalahan dan pola Post-Redirect-Get (PRG) diterapkan pada proses pelunasan.
+
+Pengujian fungsional secara menyeluruh dilakukan setelah View dan Route selesai diintegrasikan.
+
+4. Hasil Pemeriksaan dan Kendala
+
+Pemeriksaan awal dilakukan untuk memastikan Controller mengikuti alur pelunasan yang direncanakan. Kendala yang ditemukan selama implementasi dicatat dan diperbaiki sebelum melanjutkan ke tahap berikutnya.
+
+Catatan: Sesuaikan bagian ini dengan hasil pemeriksaan dan kendala yang benar-benar ditemukan pada aplikasi.
+
+5. Kesimpulan
+
+Dokumentasi D.7 digunakan untuk mencatat perubahan Controller Pelunasan, pemeliharaan fungsi pembayaran P9, dan hasil pemeriksaan awal. Setelah perubahan diuji, seluruh pekerjaan disimpan ke folder dokumentasi dan repositori Git sesuai ketentuan modul.
+
+6. Perintah Git
+
+Setelah dokumentasi diperbarui dan perubahan disimpan, jalankan perintah berikut melalui Terminal pada direktori repositori Git:
+
+git add .
+git commit -m "Menambahkan controller pelunasan dan dokumen transaksi P10"
+git push
