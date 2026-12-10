@@ -236,3 +236,20 @@ Hasil pemeriksaan dan pengujian meliputi:
 **Kesimpulan:**
 
 Fitur daftar dan detail pelunasan berhasil diimplementasikan menggunakan konsep MVC. Admin dapat melihat transaksi yang masih memiliki kewajiban, memeriksa detail transaksi, memilih metode pembayaran, dan melakukan proses pelunasan. Sistem juga membatasi pelunasan agar tidak dilakukan lebih dari satu kali pada transaksi yang sama.
+
+### G.2 Pengujian Tampilan dan Cetak Dokumen Transaksi
+
+Pengujian dokumen transaksi dilakukan dengan login sebagai admin, kemudian membuka detail transaksi yang telah lunas dan memilih menu Lihat / Cetak Dokumen Transaksi.
+
+Hasil pengujian:
+1. Halaman dokumen transaksi berhasil ditampilkan.
+2. Informasi kode dan status transaksi dapat ditampilkan.
+3. Identitas penyewa ditampilkan sesuai data transaksi.
+4. Rincian kendaraan dan subtotal berhasil ditampilkan.
+5. Riwayat pembayaran DP dan pelunasan dapat ditampilkan.
+6. Ringkasan total transaksi, total pembayaran valid, dan sisa kewajiban ditampilkan.
+7. Tombol Cetak / Simpan sebagai PDF dapat digunakan.
+8. Pratinjau cetak dapat dibuka dan dokumen dapat disimpan sebagai PDF.
+9. Tata letak dokumen diperiksa agar informasi tidak terpotong.
+
+**Kesimpulan:** Fitur dokumen transaksi berhasil diimplementasikan dan diuji sesuai tahapan P10.
