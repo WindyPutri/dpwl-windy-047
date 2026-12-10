@@ -84,3 +84,54 @@ status transaksi dan kendaraan. |
 **Catatan:** Pengujian fungsional dan pemeriksaan konsistensi data secara menyeluruh dilakukan pada
 tahap F.7 setelah seluruh komponen aplikasi terintegrasi.
 
+## D. Implementasi Controller Pengembalian
+### File yang Diimplementasikan
+`application/controllers/Pengembalian_controller.php`
+Controller Pengembalian bertanggung jawab menangani permintaan untuk menampilkan daftar transaksi,
+menampilkan detail transaksi, dan memproses pengembalian kendaraan. Controller menggunakan
+`Pengembalian_model` sebagai komponen pengelolaan data dan proses bisnis.
+### Method Controller
+| Method | Tanggung Jawab |
+|---|---|
+| `__construct()` | Memuat helper autentikasi dan menginisialisasi `Pengembalian_model`. |
+| `index()` | Menampilkan daftar transaksi yang memenuhi persyaratan pengembalian. |
+| `detail()` | Menampilkan detail transaksi berdasarkan kode sewa. |
+| `proses()` | Menerima data formulir dan memanggil Model untuk memproses pengembalian. |
+| `wajibMetode()` | Membatasi permintaan berdasarkan metode HTTP. |
+| `redirectDenganPesan()` | Menyimpan pesan notifikasi dan menerapkan pola Post-Redirect-Get (PRG).
+|
+### Pengendalian Akses dan Permintaan
+- Akses Controller dibatasi menggunakan `require_admin_login()`.
+- Halaman daftar dan detail menggunakan metode HTTP GET.
+- Proses pengembalian menggunakan metode HTTP POST.
+- Pesan hasil proses disimpan melalui session `flash_pengembalian`.
+- Pengalihan halaman menerapkan pola Post-Redirect-Get (PRG).
+- Validasi persyaratan bisnis dan pencegahan pengembalian ulang tetap dilakukan oleh Model.
+### Status Implementasi dan Pemeriksaan
+- [x] Controller Pengembalian telah diimplementasikan.
+- [x] Kesesuaian pemanggilan method Controller dan Model telah diperiksa.
+- [x] Pemeriksaan sintaks PHP telah dilakukan.
+- [ ] Pengujian fungsional melalui aplikasi setelah integrasi Route dan View.
+
+## E. Integrasi Route dan Menu Pengembalian Kendaraan
+### File yang Diubah
+1. `application/config/routes.php`
+2. `application/views/templates/sidebar.php`
+### Implementasi Route
+Menambahkan tiga route untuk menghubungkan URL dengan `Pengembalian_controller`:
+| URL | Controller dan Method |
+|---|---|
+| `admin/pengembalian` | `Pengembalian_controller/index` |
+| `admin/pengembalian/detail/(:any)` | `Pengembalian_controller/detail/$1` |
+| `admin/pengembalian/proses/(:any)` | `Pengembalian_controller/proses/$1` |
+### Implementasi Menu
+Menambahkan menu **Pengembalian Kendaraan** pada sidebar admin dengan tautan menuju
+`admin/pengembalian`.
+### Pemeriksaan
+- [x] Pemetaan ketiga route telah diperiksa.
+- [x] Kesesuaian nama Controller dan method telah diperiksa.
+- [x] Tautan menu Pengembalian Kendaraan telah diperiksa.
+- [ ] Pengujian navigasi melalui browser setelah View selesai diimplementasikan.
+**Catatan:** Pengujian navigasi dan integrasi melalui aplikasi dilakukan pada tahap F.7.
+
+
