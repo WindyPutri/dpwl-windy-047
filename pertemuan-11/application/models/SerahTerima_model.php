@@ -419,4 +419,28 @@ public function prosesSerahTerima(
  throw $e;
  }
 }
+$stmtSewa = $this->db->prepare(
+ "SELECT
+ kode_sewa,
+ status_sewa,
+ user_plg
+ FROM t_sewa
+ WHERE kode_sewa = ?
+ FOR UPDATE"
+);
+$stmtSewa->bind_param('s', $kodeSewa);
+$stmtSewa->execute();
+$transaksi = $stmtSewa->get_result()->fetch_assoc();
+$stmtSewa->close();
+if (!$transaksi) {
+ throw new DomainException(
+ 'Transaksi sewa tidak ditemukan.'
+ );
+}
+if ($transaksi['status_sewa'] !== 'disetujui') {
+ throw new DomainException(
+ 'Transaksi tidak berada pada status disetujui '
+ . 'atau telah diproses sebelumnya.'
+ );
+}
 }
