@@ -216,3 +216,23 @@ Setelah perubahan selesai diperiksa dan dokumentasi diperbarui, jalankan perinta
 git add .
 git commit -m "Menambahkan route dan menu pelunasan P10"
 git push
+
+### F.3 Pengujian Tampilan dan Proses Pelunasan
+
+Pengujian dilakukan untuk memastikan fitur daftar pelunasan dan detail pelunasan dapat berjalan dengan baik. Pengujian dilakukan dengan login sebagai admin, kemudian membuka menu Pelunasan Transaksi.
+
+Hasil pemeriksaan dan pengujian meliputi:
+
+1. Halaman daftar pelunasan berhasil menampilkan transaksi yang masih memiliki kewajiban pembayaran.
+2. Tautan Detail / Proses dapat membuka halaman detail transaksi sesuai dengan kode transaksi yang dipilih.
+3. Informasi transaksi, identitas penyewa, rincian kendaraan, dan riwayat pembayaran dapat ditampilkan.
+4. Formulir pelunasan menyediakan pilihan metode pembayaran tunai dan transfer.
+5. Ketika memilih metode transfer, kolom unggah bukti transfer ditampilkan.
+6. Formulir pelunasan menggunakan metode POST untuk mengirimkan data ke Controller.
+7. Transaksi yang sudah berstatus lunas tidak menampilkan formulir pelunasan kembali sehingga mencegah pembayaran berulang.
+8. Pesan keberhasilan atau kegagalan ditampilkan sesuai hasil pemrosesan Controller.
+9. Data teks ditampilkan dengan aman menggunakan fungsi escaping `htmlspecialchars()`.
+
+**Kesimpulan:**
+
+Fitur daftar dan detail pelunasan berhasil diimplementasikan menggunakan konsep MVC. Admin dapat melihat transaksi yang masih memiliki kewajiban, memeriksa detail transaksi, memilih metode pembayaran, dan melakukan proses pelunasan. Sistem juga membatasi pelunasan agar tidak dilakukan lebih dari satu kali pada transaksi yang sama.
