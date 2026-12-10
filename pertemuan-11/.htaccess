@@ -1,0 +1,10 @@
+RewriteEngine On
+RewriteBase /dpwl-2522500047/
+
+# Biarkan file dan direktori fisik diakses langsung.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [END]
+
+# Arahkan URL aplikasi ke front controller.
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
