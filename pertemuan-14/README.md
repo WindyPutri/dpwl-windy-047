@@ -243,3 +243,20 @@ Informasi internal pengembalian (`ket_blk`) tidak ditampilkan kepada penyewa.
 - Kondisi tanpa transaksi menampilkan pesan yang sesuai.
 - Seluruh status transaksi dapat ditampilkan.
 - Informasi khusus admin tidak ditampilkan pada halaman penyewa.
+
+### F.3. Pengujian View Dasbor dan Laporan Sewa
+| No. | Skenario | Hasil Aktual | Status |
+| --- | ----------------------------------------------- | ------------ | ------ |
+| 1 | Menampilkan dasbor analitik |Halaman dasbor dibuka untuk memeriksa tampilan enam indikator utama|perlu diuji |
+| 2 | Filter periode dasbor | Memeriksa apakah data dasbor berubah sesuai tanggal mulai dan tanggal selesai yang dipilih | perlu diuji |
+| 3 | Menampilkan grafik transaksi berdasarkan status | Memeriksa apakah grafik Doughnut dan keterangan jumlah transaksi tampil sesuai data. | perlu diuji |
+| 4 | Menampilkan halaman Laporan Sewa | Memeriksa apakah halaman laporan dapat dibuka melalui menu Laporan Sewa. | perlu diuji |
+| 5 | Filter periode laporan | Memeriksa apakah tabel laporan menampilkan transaksi sesuai periode yang dipilih. | perlu diuji |
+| 6 | Menampilkan ringkasan pembayaran dan denda | Memeriksa apakah ringkasan pembayaran dan denda sesuai dengan data sumber. | perlu diuji |
+| 7 | Menampilkan tabel laporan transaksi | Memeriksa apakah rincian transaksi, penyewa, kendaraan, dan status ditampilkan dengan benar. | perlu diuji |
+| 8 | Pengujian regresi menu dan fitur P1–P13 | Memeriksa apakah menu dan fitur sebelumnya tetap berjalan setelah penambahan P14.| perlu diuji|
+Catatan pengujian:
+- Tanggal pengujian:24 Desember 2026, jika pengujian memang dilakukan hari ini.
+- Data uji:Data transaksi, penyewa, kendaraan, pembayaran, pengembalian, dan denda yang tersedia di database aplikasi.
+Temuan: Perlu dilakukan pemeriksaan terhadap filter periode, tampilan indikator, grafik transaksi, serta halaman laporan untuk memastikan data yang ditampilkan sesuai dengan database. 
+- Perbaikan:Memperbaiki kesalahan apabila ditemukan pada route, Controller, Model, View, pemanggilan Chart.js, atau pengolahan data laporan.
