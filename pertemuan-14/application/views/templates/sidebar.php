@@ -36,14 +36,32 @@ search"></i>
 </span>
 </div>
 </form>
+<?php
+// P14 - Menentukan menu yang sedang aktif
+$routeAktif = trim((string) ($_GET['route'] ?? ''), '/');
+
+$isDashboard = $routeAktif === 'admin'
+    || $routeAktif === '';
+
+$isLaporan = str_starts_with(
+    $routeAktif,
+    'admin/laporan/'
+);
+?>
 <!-- /.search form -->
 <!-- Sidebar Menu -->
 <ul class="sidebar-menu" data-widget="tree">
 <li class="header">MENU ADMIN</li>
-<li class="active">
-<a href="<?= htmlspecialchars(site_url('admin'), ENT_QUOTES, 'UTF-8') ?>">
-<i class="fa fa-dashboard"></i> <span>Dashboard</span>
-</a>
+<!-- P14: Dashboard Analitik -->
+<li class="<?= $isDashboard ? 'active' : '' ?>">
+    <a href="<?= htmlspecialchars(
+        site_url('admin'),
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?>">
+        <i class="fa fa-dashboard"></i>
+        <span>Dasbor Analitik</span>
+    </a>
 </li>
 <li>
 <a href="<?= htmlspecialchars(site_url('admin/madmin'), ENT_QUOTES, 'UTF-8') ?>">
@@ -79,6 +97,29 @@ search"></i>
 <a href="<?= htmlspecialchars(site_url('admin/denda'), ENT_QUOTES, 'UTF-8') ?>">
 <i class="fa fa-money"></i> <span>Denda Keterlambatan</span>
 </a>
+</li>
+<!-- P14: Menu Laporan -->
+<li class="treeview <?= $isLaporan ? 'active menu-open' : '' ?>">
+    <a href="#">
+        <i class="fa fa-file-text-o"></i>
+        <span>Laporan</span>
+        <span class="pull-right-container">
+            <i class="fa fa-angle-left pull-right"></i>
+        </span>
+    </a>
+
+    <ul class="treeview-menu">
+        <li class="<?= $routeAktif === 'admin/laporan/sewa' ? 'active' : '' ?>">
+            <a href="<?= htmlspecialchars(
+                site_url('admin/laporan/sewa'),
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>">
+                <i class="fa fa-circle-o"></i>
+                Laporan Sewa
+            </a>
+        </li>
+    </ul>
 </li>
 </ul>
 <!-- /.sidebar-menu -->
